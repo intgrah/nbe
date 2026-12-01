@@ -8,16 +8,16 @@ deriving DecidableEq
 
 inductive Tm where
   | var : Nat → Tm
-  | unit_intro : Tm
-  | empty_elim : Ty → Tm → Tm
-  | prod_intro : Tm → Tm → Tm
-  | prod_elim₁ : Tm → Tm
-  | prod_elim₂ : Tm → Tm
-  | coprod_intro₁ : Ty → Tm → Tm
-  | coprod_intro₂ : Ty → Tm → Tm
-  | coprod_elim : Tm → Tm → Tm → Tm
-  | arr_intro : Ty → Tm → Tm
-  | arr_elim : Tm → Tm → Tm
+  | unit_intro : Tm -- ()
+  | empty_elim : Ty → Tm → Tm -- absurd
+  | prod_intro : Tm → Tm → Tm -- pairing
+  | prod_elim₁ : Tm → Tm -- fst
+  | prod_elim₂ : Tm → Tm -- snd
+  | coprod_intro₁ : Ty → Tm → Tm -- inl
+  | coprod_intro₂ : Ty → Tm → Tm -- inr
+  | coprod_elim : Tm → Tm → Tm → Tm -- cases
+  | arr_intro : Ty → Tm → Tm -- lambda
+  | arr_elim : Tm → Tm → Tm -- application
 deriving Inhabited
 
 def Tm.shift (d c : Nat) : Tm → Tm
@@ -388,13 +388,13 @@ def Ne.good : Ne → Prop
   | .elim e v => e.good ∧ v.good
 
 theorem Vertebra.apply_isNe {v : Vertebra} {t : Tm}
-    (hv : Vertebra.good v) (ht : IsNe t) : IsNe (Vertebra.apply v t) := by
-  cases v with
-  | empty_elim => exact .empty_elim ht
-  | prod_elim₁ => exact .prod_elim₁ ht
-  | prod_elim₂ => exact .prod_elim₂ ht
-  | coprod_elim t₁ t₂ => exact .coprod_elim ht hv.1 hv.2
-  | arr_elim => exact .arr_elim ht hv
+    (hv : Vertebra.good v) (ht : IsNe t) : IsNe (Vertebra.apply v t) :=
+  match v with
+  | empty_elim _ => .empty_elim ht
+  | prod_elim₁ => .prod_elim₁ ht
+  | prod_elim₂ => .prod_elim₂ ht
+  | coprod_elim _ _ => .coprod_elim ht hv.1 hv.2
+  | arr_elim _ => .arr_elim ht hv
 
 theorem Ne.toTm_isNe {e : Ne} (h : Ne.good e) : IsNe e.toTm := by
   induction e with
